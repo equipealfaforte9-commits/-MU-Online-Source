@@ -1,3 +1,4 @@
+using MuOnline.GameCore.Accounts;
 using MuOnline.GameCore.Characters;
 using Npgsql;
 using Xunit;
@@ -10,12 +11,20 @@ public sealed class CharacterRepositoryTests
         Environment.GetEnvironmentVariable("MU_TEST_DATABASE")
         ?? throw new InvalidOperationException("MU_TEST_DATABASE is required for database integration tests.");
 
+    private static async Task<Guid> CreateAccountAsync(NpgsqlDataSource dataSource)
+    {
+        var accountId = Guid.NewGuid();
+        var username = $"test_{Guid.NewGuid():N}"[..16];
+        await new AccountRepository(dataSource).CreateAsync(accountId, username, "test-only-password-hash");
+        return accountId;
+    }
+
     [Fact]
     public async Task CreatesAndReadsCharacterOnlyForOwningAccount()
     {
         await using var dataSource = NpgsqlDataSource.Create(ConnectionString);
         var repository = new CharacterRepository(dataSource);
-        var accountId = Guid.NewGuid();
+        var accountId = await CreateAccountAsync(dataSource);
         var name = $"DK{Guid.NewGuid():N}"[..10];
 
         var created = await repository.CreateAsync(accountId, name, CharacterClass.DarkKnight);
@@ -34,10 +43,11 @@ public sealed class CharacterRepositoryTests
     {
         await using var dataSource = NpgsqlDataSource.Create(ConnectionString);
         var repository = new CharacterRepository(dataSource);
-        var accountId = Guid.NewGuid();
+        var accountId = await CreateAccountAsync(dataSource);
+        var otherAccountId = await CreateAccountAsync(dataSource);
 
         await repository.CreateAsync(accountId, $"WZ{Guid.NewGuid():N}"[..10], CharacterClass.DarkWizard);
-        await repository.CreateAsync(Guid.NewGuid(), $"EL{Guid.NewGuid():N}"[..10], CharacterClass.FairyElf);
+        await repository.CreateAsync(otherAccountId, $"EL{Guid.NewGuid():N}"[..10], CharacterClass.FairyElf);
 
         var characters = await repository.ListByAccountAsync(accountId);
 

@@ -24,5 +24,5 @@ BEGIN
             REFERENCES game_accounts (account_id)
             ON DELETE CASCADE;
     END IF;
-END;
+END
 $$;
