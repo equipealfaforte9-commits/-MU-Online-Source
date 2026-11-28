@@ -272,6 +272,7 @@ func _upsert_avatar(player: Dictionary) -> void:
 		material.albedo_color = Color("#45b9ed") if player_id == own_id else Color("#e5bd65")
 		body.material_override = material
 		avatar.add_child(body)
+		_add_equipment_visuals(avatar, player_id)
 		var label := Label3D.new()
 		label.text = str(player.get("name", "Aventureiro"))
 		label.position = Vector3(0, 1.35, 0)
@@ -289,3 +290,107 @@ func _log(message: String) -> void:
 		return
 	log_label.text = (log_label.text + "
 " + message).strip_edges()
+
+
+# Equipamentos procedurais temporários para validar silhueta e escala.
+# Serão substituídos por modelos/texturas originais após conversão e auditoria dos assets.
+func _add_equipment_visuals(avatar: Node3D, player_id: String) -> void:
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color("#c99a3d")
+	gold.metallic = 0.72
+	gold.roughness = 0.28
+	var gold_light := StandardMaterial3D.new()
+	gold_light.albedo_color = Color("#f2d27a")
+	gold_light.metallic = 0.55
+	var blue := StandardMaterial3D.new()
+	blue.albedo_color = Color("#238be8")
+	blue.metallic = 0.35
+	blue.roughness = 0.3
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color("#24364e")
+	# Peitoral dourado sobre o corpo-base.
+	var chest := MeshInstance3D.new()
+	var chest_mesh := SphereMesh.new()
+	chest_mesh.radius = 0.48
+	chest_mesh.height = 0.78
+	chest.mesh = chest_mesh
+	chest.scale = Vector3(1.0, 0.82, 0.72)
+	chest.position = Vector3(0, 0.08, -0.035)
+	chest.material_override = gold
+	avatar.add_child(chest)
+	# Ombreiras.
+	for side in [-1.0, 1.0]:
+		var shoulder := MeshInstance3D.new()
+		var shoulder_mesh := SphereMesh.new()
+		shoulder_mesh.radius = 0.23
+		shoulder.mesh = shoulder_mesh
+		shoulder.position = Vector3(side * 0.43, 0.48, 0)
+		shoulder.material_override = gold_light
+		avatar.add_child(shoulder)
+	# Elmo simples com crista azul.
+	var helmet := MeshInstance3D.new()
+	var helmet_mesh := SphereMesh.new()
+	helmet_mesh.radius = 0.29
+	helmet.mesh = helmet_mesh
+	helmet.position = Vector3(0, 0.94, 0)
+	helmet.material_override = gold
+	avatar.add_child(helmet)
+	var crest := MeshInstance3D.new()
+	var crest_mesh := BoxMesh.new()
+	crest_mesh.size = Vector3(0.10, 0.34, 0.12)
+	crest.mesh = crest_mesh
+	crest.position = Vector3(0, 1.22, -0.02)
+	crest.material_override = blue
+	avatar.add_child(crest)
+	# Asas azuis em duas camadas de penas, espelhadas nas costas.
+	for side in [-1.0, 1.0]:
+		var wing_root := Node3D.new()
+		wing_root.position = Vector3(side * 0.34, 0.48, 0.27)
+		avatar.add_child(wing_root)
+		for feather_index in range(5):
+			var feather := MeshInstance3D.new()
+			var feather_mesh := CapsuleMesh.new()
+			feather_mesh.radius = 0.105
+			feather_mesh.height = 0.78 - float(feather_index) * 0.075
+			feather.mesh = feather_mesh
+			var spread := float(feather_index) * 0.19
+			feather.position = Vector3(side * (0.22 + spread), 0.12 + spread * 0.55, 0)
+			feather.rotation.z = side * deg_to_rad(-38.0 + float(feather_index) * 5.0)
+			feather.material_override = blue
+			wing_root.add_child(feather)
+		# Filete luminoso interno da asa.
+		var inner := MeshInstance3D.new()
+		var inner_mesh := BoxMesh.new()
+		inner_mesh.size = Vector3(0.09, 0.92, 0.08)
+		inner.mesh = inner_mesh
+		inner.position = Vector3(side * 0.23, 0.24, -0.035)
+		inner.rotation.z = side * deg_to_rad(-32)
+		inner.material_override = gold_light
+		wing_root.add_child(inner)
+	# Espada e escudo visíveis nas laterais do personagem.
+	var sword := Node3D.new()
+	sword.position = Vector3(0.57, 0.05, 0.02)
+	sword.rotation.z = deg_to_rad(-24)
+	avatar.add_child(sword)
+	var blade := MeshInstance3D.new()
+	var blade_mesh := BoxMesh.new()
+	blade_mesh.size = Vector3(0.105, 0.92, 0.055)
+	blade.mesh = blade_mesh
+	blade.position.y = 0.48
+	blade.material_override = gold_light
+	sword.add_child(blade)
+	var grip := MeshInstance3D.new()
+	var grip_mesh := BoxMesh.new()
+	grip_mesh.size = Vector3(0.13, 0.25, 0.10)
+	grip.mesh = grip_mesh
+	grip.position.y = -0.08
+	grip.material_override = dark
+	sword.add_child(grip)
+	var shield := MeshInstance3D.new()
+	var shield_mesh := SphereMesh.new()
+	shield_mesh.radius = 0.34
+	shield.mesh = shield_mesh
+	shield.scale = Vector3(0.72, 1.0, 0.25)
+	shield.position = Vector3(-0.58, 0.12, 0.12)
+	shield.material_override = blue
+	avatar.add_child(shield)
