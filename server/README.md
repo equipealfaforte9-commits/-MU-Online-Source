@@ -5,17 +5,11 @@ Este diretório contém o núcleo inicial do servidor original.
 ## Requisitos
 
 - .NET 10 SDK
-- PostgreSQL 16 para persistência e testes de integração
+- PostgreSQL 16
 
-## Executar
+## Configuração e execução
 
-```bash
-dotnet run --project server/src/MuOnline.Server/MuOnline.Server.csproj
-```
-
-A API `/health` confirma somente que o processo iniciou. Não representa autenticação, multiplayer ou gameplay completos.
-
-## Banco de dados
+Configure `MU_DATABASE` com a connection string PostgreSQL (ou `ConnectionStrings:MuDatabase` via configuração ASP.NET Core). Nunca grave credenciais no repositório.
 
 Aplique as migrações em ordem:
 
@@ -23,9 +17,19 @@ Aplique as migrações em ordem:
 psql "$MU_DATABASE" -f server/database/migrations/001_create_game_characters.sql
 psql "$MU_DATABASE" -f server/database/migrations/002_create_game_accounts.sql
 psql "$MU_DATABASE" -f server/database/migrations/003_create_game_sessions.sql
+dotnet run --project server/src/MuOnline.Server/MuOnline.Server.csproj
 ```
 
-Conexões e credenciais devem ser configuradas por variáveis de ambiente/segredos, nunca gravadas no repositório.
+`/health` verifica apenas se o processo HTTP está respondendo.
+
+## API de autenticação (fundação inicial)
+
+- `POST /api/auth/register`: recebe `username` e `password`, cria conta e emite token.
+- `POST /api/auth/login`: verifica as credenciais e emite token opaco.
+- `GET /api/auth/me`: exige `Authorization: Bearer <token>` e retorna o ID da conta validada.
+- `POST /api/auth/logout`: revoga o token apresentado no cabeçalho Bearer.
+
+O login usa resposta genérica para credenciais inválidas. As rotas de cadastro e login compartilham um limite inicial de 10 requisições por minuto por endereço IP. Respostas de autenticação recebem `Cache-Control: no-store`. Tokens têm 256 bits aleatórios; somente o digest SHA-256 é persistido no PostgreSQL; validade padrão de 12 horas.
 
 ## Testes
 
@@ -35,18 +39,13 @@ dotnet test server/tests/MuOnline.GameCore.Tests/MuOnline.GameCore.Tests.csproj
 
 Os testes de integração exigem `MU_TEST_DATABASE` e as três migrações aplicadas. O GitHub Actions prepara um PostgreSQL descartável automaticamente.
 
-## Estado atual
+## Estado e limitações
 
-- Servidor HTTP mínimo e health check.
-- Regras de domínio isoladas da rede.
+- Servidor HTTP e health check.
+- Cadastro e autenticação básica por usuário/senha.
+- Sessões persistidas, expiráveis e revogáveis.
 - Validação inicial de movimento no servidor.
-- Registro temporário de presença de jogadores em memória.
-- Tokens opacos de sessão com 256 bits aleatórios, digest SHA-256, expiração e revogação.
-- Serviço adicional de sessões persistidas no PostgreSQL: digest do token, conta, validade e revogação.
 - Personagens persistidos em PostgreSQL, com classes iniciais Dark Knight, Dark Wizard e Fairy Elf.
-- Cadastro de contas com nomes de usuário e hash de senha usando o PasswordHasher do ASP.NET Core.
-- Verificação de senha e prevenção de nomes de usuário duplicados sem diferenciar maiúsculas/minúsculas.
+- Presença temporária de jogadores ainda em memória.
 
-## Limitações de segurança e produto
-
-O serviço PostgreSQL de sessões é uma fundação de domínio e ainda não está conectado aos endpoints HTTP. A API pública ainda não expõe login, logout ou validação de sessão. Antes de liberar autenticação pela rede, será necessário integrar os serviços, aplicar rate limiting, respostas genéricas contra enumeração de contas, configuração segura de HTTPS e testes HTTP de ponta a ponta. Também faltam seleção de personagem por API, protocolo multiplayer, combate e cliente 3D.
+Esta API é uma primeira fundação, não está pronta para exposição pública/produção. Antes de publicar, configurar HTTPS no host/reverse proxy, validar limites de payload, reforçar proteção contra abuso (incluindo controles distribuídos e bloqueio progressivo), adicionar testes HTTP ponta a ponta e monitoramento. A limitação atual é por IP e por processo. Ainda faltam seleção de personagem por API, protocolo multiplayer, combate e cliente 3D.
