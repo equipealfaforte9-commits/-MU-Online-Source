@@ -45,9 +45,10 @@ jobs:
         run: |
           PGPASSWORD=postgres psql -h localhost -U postgres -d mu_test -f server/database/migrations/001_create_game_characters.sql
           PGPASSWORD=postgres psql -h localhost -U postgres -d mu_test -f server/database/migrations/002_create_game_accounts.sql
+          PGPASSWORD=postgres psql -h localhost -U postgres -d mu_test -f server/database/migrations/003_create_game_sessions.sql
 
       - name: Build server
         run: dotnet build server/src/MuOnline.Server/MuOnline.Server.csproj --configuration Release
 
-      - name: Test game core, accounts, and PostgreSQL persistence
+      - name: Test game core, accounts, sessions, and PostgreSQL persistence
         run: dotnet test server/tests/MuOnline.GameCore.Tests/MuOnline.GameCore.Tests.csproj --configuration Release
