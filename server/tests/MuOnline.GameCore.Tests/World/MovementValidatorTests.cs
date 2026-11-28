@@ -1,4 +1,5 @@
 using MuOnline.GameCore.World;
+using Xunit;
 
 namespace MuOnline.GameCore.Tests.World;
 
