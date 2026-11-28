@@ -41,11 +41,13 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Apply database schema
-        run: PGPASSWORD=postgres psql -h localhost -U postgres -d mu_test -f server/database/migrations/001_create_game_characters.sql
+      - name: Apply database migrations
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d mu_test -f server/database/migrations/001_create_game_characters.sql
+          PGPASSWORD=postgres psql -h localhost -U postgres -d mu_test -f server/database/migrations/002_create_game_accounts.sql
 
       - name: Build server
         run: dotnet build server/src/MuOnline.Server/MuOnline.Server.csproj --configuration Release
 
-      - name: Test game core and PostgreSQL persistence
+      - name: Test game core, accounts, and PostgreSQL persistence
         run: dotnet test server/tests/MuOnline.GameCore.Tests/MuOnline.GameCore.Tests.csproj --configuration Release
