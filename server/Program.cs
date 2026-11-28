@@ -151,7 +151,7 @@ static async Task SendAsync(WebSocket socket, ServerMessage message, JsonSeriali
     {
         if (socket.State != WebSocketState.Open) return;
         var bytes = JsonSerializer.SerializeToUtf8Bytes(message, options);
-        await socket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+        await socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, CancellationToken.None);
     }
     finally { gate.Release(); }
 }
