@@ -40,10 +40,11 @@ Os testes de integração exigem `MU_TEST_DATABASE` e as duas migrações aplica
 - Regras de domínio isoladas da rede.
 - Validação inicial de movimento no servidor.
 - Registro temporário de sessões em memória.
+- Tokens opacos de sessão com 256 bits aleatórios, digest SHA-256, expiração e revogação.
 - Personagens persistidos em PostgreSQL, com classes iniciais Dark Knight, Dark Wizard e Fairy Elf.
 - Cadastro de contas com nomes de usuário e hash de senha usando o PasswordHasher do ASP.NET Core.
 - Verificação de senha e prevenção de nomes de usuário duplicados sem diferenciar maiúsculas/minúsculas.
 
 ## Limitações de segurança e produto
 
-O serviço de contas ainda não está exposto por endpoints públicos. Antes de liberar login pela rede, será necessário adicionar limitação de tentativas, respostas que não revelem se a conta existe, tokens de sessão seguros, expiração/revogação de sessão e integração com o registro de sessões. Também faltam seleção de personagem por API, protocolo multiplayer, combate e cliente 3D.
+O registro de tokens é local ao processo: tokens deixam de valer quando o servidor reinicia e não são compartilhados entre instâncias. A API pública ainda não emite tokens nem expõe login. Antes de liberar login pela rede, será necessário integrar o serviço ao fluxo de autenticação, persistir sessões, adicionar limitação de tentativas e respostas que não revelem se uma conta existe. Também faltam seleção de personagem por API, protocolo multiplayer, combate e cliente 3D.
