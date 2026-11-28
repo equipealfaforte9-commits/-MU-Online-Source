@@ -50,6 +50,10 @@ Requer Godot 4.3 ou superior:
 
 O endereço `127.0.0.1` só funciona quando o servidor está no mesmo dispositivo em que o cliente é executado.
 
+## Teste automatizado de multiplayer
+
+O workflow também inicia o servidor e executa `tools/tests/test_multiplayer.py` com dois clientes WebSocket. O teste confirma snapshot do mundo ao entrar, visibilidade de novos jogadores, movimento sincronizado, chat global e remoção ao desconectar.
+
 ## Protocolo WebSocket
 
 Enviar movimento:
