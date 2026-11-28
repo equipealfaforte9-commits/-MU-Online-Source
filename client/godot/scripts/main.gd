@@ -22,20 +22,21 @@ func _ready() -> void:
 	_log("Cliente 3D de teste iniciado. Informe o endereço do servidor.")
 
 func _process(_delta: float) -> void:
-	if socket.get_ready_state() == WebSocketPeer.STATE_CLOSED:
+	var state := socket.get_ready_state()
+	if state == WebSocketPeer.STATE_CLOSED:
+		if connected:
+			connected = false
+			status_label.text = "Desconectado"
+			_log("Conexão encerrada.")
 		return
 	socket.poll()
-	var state := socket.get_ready_state()
+	state = socket.get_ready_state()
 	if state == WebSocketPeer.STATE_OPEN:
 		while socket.get_available_packet_count() > 0:
 			var packet := socket.get_packet().get_string_from_utf8()
 			_handle_server_message(packet)
 	elif state == WebSocketPeer.STATE_CLOSING:
 		status_label.text = "Desconectando..."
-	elif state == WebSocketPeer.STATE_CLOSED and connected:
-		connected = false
-		status_label.text = "Desconectado"
-		_log("Conexão encerrada.")
 
 func _build_world() -> void:
 	var environment := WorldEnvironment.new()
@@ -193,13 +194,12 @@ func _send_move(dx: int, dy: int) -> void:
 		return
 	if dx == 0 and dy == 0:
 		return
-	own_x += float(dx) * MOVE_STEP
-	own_y += float(dy) * MOVE_STEP
-	var payload := {"type": "move", "x": own_x, "y": own_y}
+	var target_x := own_x + float(dx) * MOVE_STEP
+	var target_y := own_y + float(dy) * MOVE_STEP
+	var payload := {"type": "move", "x": target_x, "y": target_y}
 	var error := socket.send_text(JSON.stringify(payload))
 	if error != OK:
 		_log("Falha ao enviar movimento.")
-	position_label.text = "Posição: (%.0f, %.0f)" % [own_x, own_y]
 
 func _send_chat(value: String) -> void:
 	var message := value.strip_edges()
