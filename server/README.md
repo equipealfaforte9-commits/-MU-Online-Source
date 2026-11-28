@@ -24,9 +24,12 @@ dotnet test server/tests/MuOnline.GameCore.Tests/MuOnline.GameCore.Tests.csproj
 
 ## Estado atual
 
-- Host HTTP mínimo para health check.
+- Host HTTP mínimo com endpoint de health check.
 - Biblioteca de regras de domínio independente da rede.
-- Validação inicial de deslocamento para impedir posições inválidas e saltos acima do limite configurado.
-- Testes automatizados para os casos aceitos e rejeitados.
+- Validação inicial de deslocamento para rejeitar posições inválidas e saltos acima do limite configurado.
+- Registro temporário de sessões em memória, com uma sessão ativa por conta, atualização de heartbeat e remoção protegida pelo identificador da sessão.
+- Testes automatizados para validação de movimento e ciclo de vida das sessões.
 
-Ainda não existem login, banco de dados, protocolo multiplayer, sessões, combate, cliente 3D ou persistência. Essas partes serão adicionadas em etapas e não devem ser tratadas como prontas.
+## Limitações conhecidas
+
+O registro de sessões existe somente na memória do processo: reiniciar o servidor apaga as sessões. Ainda não há autenticação, banco de dados, protocolo multiplayer, sincronização entre servidores, combate, cliente 3D ou persistência. O health check confirma apenas que o processo está ativo.
