@@ -1,0 +1,6 @@
+interface:
+  display_name: "MU Online Source"
+  short_description: "Repo-specific patterns and workflows for -MU-Online-Source"
+  default_prompt: "Use the -MU-Online-Source repo skill to follow existing architecture, testing, and workflow conventions."
+policy:
+  allow_implicit_invocation: true
