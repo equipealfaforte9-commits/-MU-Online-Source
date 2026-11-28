@@ -9,6 +9,8 @@ builder.WebHost.UseUrls(Environment.GetEnvironmentVariable("ASPNETCORE_URLS") ??
 var app = builder.Build();
 
 app.UseWebSockets();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 var players = new ConcurrentDictionary<string, PlayerState>();
 var sockets = new ConcurrentDictionary<string, WebSocket>();
