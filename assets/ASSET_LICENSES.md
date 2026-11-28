@@ -1,9 +1,28 @@
-# Registro de origem e licença de assets
+# Registro de assets e licenças
 
-Registre aqui cada asset incorporado ao projeto.
+Nenhum asset de terceiros deve entrar no projeto sem verificação de origem e licença.
 
-| Arquivo/pasta | Tipo | Autor/fonte | Ferramenta | Licença/termos | Atribuição/restrições |
+## Regras de entrada
+Para cada modelo 3D, textura, animação, áudio, fonte ou imagem, registrar:
+- nome e caminho do arquivo;
+- tipo de recurso;
+- autor/criador;
+- URL ou origem;
+- licença e versão;
+- atribuição exigida;
+- modificações realizadas;
+- data de inclusão.
+
+## Modelo de registro
+
+| Arquivo | Tipo | Autor/origem | Licença | Atribuição | Observações |
 |---|---|---|---|---|---|
-| (a preencher) | | | | | |
+| (preencher) | (tipo) | (origem) | (licença) | (sim/não) | (restrições) |
 
-Não incorporar assets sem verificar os direitos de uso, modificação e distribuição. Conteúdo gerado por IA não deve ser presumido livre de restrições: registrar os termos aplicáveis da ferramenta utilizada.
+## Não permitido
+- arquivos extraídos de instalações ou clientes de jogos comerciais;
+- mapas, modelos, texturas, sons, animações ou marcas proprietárias sem autorização;
+- recursos com licença desconhecida;
+- conteúdo cuja licença não permita o uso pretendido.
+
+Priorizar criação própria, domínio público confirmado ou licenças abertas compatíveis com distribuição e uso comercial pretendidos.

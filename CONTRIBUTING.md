@@ -1,25 +1,25 @@
-# Contribuição
+# Contribuindo
 
-## Regras gerais
-- Trabalhe em branches curtas; não faça commits diretamente na branch principal para mudanças grandes.
-- Descreva objetivo, escopo, como testar e limitações em cada pull request.
-- Não misture refatorações amplas com funcionalidades.
-- Não inclua credenciais, chaves, dumps de contas ou dados pessoais.
-- Não declare testes executados se não foram realmente executados.
+## Antes de começar
+Leia `README.md`, `docs/ARCHITECTURE.md` e `docs/ROADMAP.md`. O projeto é independente e deve usar código e recursos originais ou devidamente licenciados.
 
-## Código
-- Priorize módulos pequenos, nomes claros e interfaces explícitas.
-- Inclua testes para regras de jogo, persistência e segurança.
-- Documente mudanças de protocolo e mantenha compatibilidade versionada.
-- Revise dependências, licenças e vulnerabilidades antes de adicionar pacotes.
+## Regras
+- Não adicionar executáveis, código-fonte ou assets extraídos de jogos comerciais.
+- Não adicionar senhas, tokens, chaves privadas, dumps de banco ou dados pessoais.
+- Manter alterações pequenas e focadas.
+- Documentar decisões técnicas relevantes em `docs/adr/`.
+- Adicionar testes para regras de gameplay, rede, autenticação e persistência.
+- Não declarar sistemas concluídos sem integração e evidência de teste.
 
-## Assets
-- Somente conteúdo original, domínio público ou licenciado para o uso pretendido.
-- Não extrair nem reutilizar arquivos do cliente/servidor comercial de MU Online.
-- Registrar todos os assets em `assets/ASSET_LICENSES.md`.
-- Arquivos gerados por IA também devem ter ferramenta, data e termos de uso documentados.
+## Commits
+Use mensagens claras, por exemplo:
+- `feat(server): add session handshake`
+- `fix(combat): validate attack range`
+- `test(protocol): cover invalid message sizes`
+- `docs: record engine evaluation`
 
 ## Pull requests
-- Informe impacto, evidências de teste e riscos.
-- Inclua capturas ou vídeos para alterações visuais quando possível.
-- Atualize documentação e migrações quando necessário.
+Descreva objetivo, escopo, como testar, riscos e limitações. Informe explicitamente o que ainda não foi implementado.
+
+## Assets
+Todo asset deve ter origem, autor, licença, URL de origem quando aplicável e restrições de uso registradas em `assets/ASSET_LICENSES.md`.

@@ -1,52 +1,64 @@
 # Roadmap de desenvolvimento
 
-O projeto avança por entregas pequenas. Cada fase precisa de critérios de aceite e testes; não marcar etapas como concluídas apenas por haver documentação ou telas estáticas.
+O projeto avança por entregas verificáveis. Não marcar tarefas como concluídas apenas por existir uma tela ou arquivo.
 
-## Fase 0 — Fundação (atual)
-- [x] Criar repositório e documentação inicial.
-- [ ] Verificar ferramentas reais disponíveis no ECC Tools e registrar instruções compatíveis.
-- [ ] Definir plataformas-alvo e decisão técnica da engine.
-- [ ] Criar ADRs para engine, servidor e protocolo.
+## Fase 0 — Fundação
+- [x] Criar repositório e documento de visão.
+- [x] Definir princípios de originalidade, segurança e autoridade do servidor.
+- [ ] Verificar ferramentas realmente disponíveis no ECC Tools.
+- [ ] Escolher engine após protótipo técnico.
+- [ ] Definir pipeline de assets e convenções de contribuição.
 
-**Aceite:** decisões justificadas, ambiente reproduzível e pipeline inicial de CI.
+Aceite: decisões registradas, ambiente de build reproduzível e licenças rastreáveis.
 
-## Fase 1 — Protótipo técnico
-- Cliente com cena 3D, câmera e controle de personagem temporário.
-- Servidor dedicado com conexão, sessão e mensagens versionadas.
-- Primeiro teste de ida e volta cliente-servidor.
-- Build automatizado e testes básicos.
+## Fase 1 — Núcleo servidor
+- [ ] Esqueleto executável do servidor dedicado.
+- [ ] Configuração por variáveis de ambiente.
+- [ ] Protocolo inicial versionado.
+- [ ] Persistência e migrações.
+- [ ] Cadastro/login de desenvolvimento com hash de senha.
+- [ ] Testes de autenticação, validação e reconexão.
 
-**Aceite:** dois clientes conectam, veem posições sincronizadas e desconectam sem corromper estado.
+Aceite: dois clientes de teste conectam, autenticam e recebem estado básico sem confiar em dados de gameplay enviados pelo cliente.
 
-## Fase 2 — Vertical slice jogável
-- Uma área inicial original inspirada em cidade medieval.
-- Uma classe inicial e personagem placeholder substituível.
-- Movimento, ataque básico, um monstro, HP, morte, respawn e XP.
-- Persistência de personagem.
+## Fase 2 — Primeiro cliente 3D
+- [ ] Projeto mínimo da engine selecionada.
+- [ ] Cena de teste e câmera.
+- [ ] Controle de movimento.
+- [ ] Conexão com servidor.
+- [ ] Sincronização de posição validada pelo servidor.
 
-**Aceite:** ciclo jogar/salvar/sair/entrar funciona em servidor dedicado.
+Aceite: dois clientes veem o movimento um do outro em uma cena de teste.
 
-## Fase 3 — Sistemas centrais
-- Classes e atributos; habilidades.
-- Inventário, equipamentos, slots, drops e moeda.
-- NPCs, lojas e quests básicas.
-- Validação autoritativa e testes de economia.
+## Fase 3 — Vertical slice jogável
+- [ ] Uma área inicial original.
+- [ ] Um personagem jogável e animações essenciais.
+- [ ] Um monstro original com IA simples.
+- [ ] Combate básico, HP, morte e respawn.
+- [ ] XP e persistência.
 
-## Fase 4 — Mundo e conteúdo
-- Novos mapas, monstros, chefes e rotas.
-- Modelos, rigs, animações, efeitos, áudio e UI originais.
-- Pipeline de importação e otimização de assets.
+Aceite: ciclo completo de entrar, explorar, combater, progredir, sair e retornar com estado persistido.
+
+## Fase 4 — Sistemas centrais
+- [ ] Inventário e itens com IDs únicos.
+- [ ] Equipamentos e atributos.
+- [ ] Drops calculados pelo servidor.
+- [ ] Habilidades e cooldowns.
+- [ ] Mais classes, monstros e áreas.
 
 ## Fase 5 — Multiplayer social
-- Chat, party, guildas, trade seguro e PvP.
-- Instâncias/eventos e rankings.
-- Ferramentas administrativas e logs.
+- [ ] Party e chat.
+- [ ] Guildas.
+- [ ] Comércio seguro com transações.
+- [ ] PvP com regras configuráveis.
+- [ ] Eventos e administração.
 
-## Fase 6 — Alpha, segurança e otimização
-- Testes de carga, latência, reconexão e falhas.
-- Auditoria de segurança e economia.
-- Backup/restore e migrações.
-- Builds para as plataformas definidas.
+## Fase 6 — Alpha e operação
+- [ ] Testes de carga e segurança.
+- [ ] Monitoramento, métricas e logs.
+- [ ] Backup e restauração.
+- [ ] Otimização e compatibilidade.
+- [ ] Builds de teste e documentação de instalação.
 
-## Escopo inicial recomendado
-Começar pequeno: uma zona, um personagem jogável, um monstro e um servidor dedicado. Expandir apenas depois que o ciclo básico estiver estável.
+## Regra de progresso
+Cada item deve apontar para código, teste, evidência ou decisão documentada. Registrar bloqueios em vez de simular conclusão.
