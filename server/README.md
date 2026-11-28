@@ -9,25 +9,22 @@ Este diretório contém o núcleo inicial do servidor original.
 
 ## Executar
 
-Na raiz do repositório:
-
 ```bash
 dotnet run --project server/src/MuOnline.Server/MuOnline.Server.csproj
 ```
 
-A API `/health` confirma somente que o processo iniciou. Ela não representa autenticação, multiplayer ou gameplay completos.
+A API `/health` confirma somente que o processo iniciou. Não representa autenticação, multiplayer ou gameplay completos.
 
 ## Banco de dados
 
-A migração inicial está em `server/database/migrations/001_create_game_characters.sql`.
-
-Aplicação manual:
+Aplique as migrações em ordem:
 
 ```bash
 psql "$MU_DATABASE" -f server/database/migrations/001_create_game_characters.sql
+psql "$MU_DATABASE" -f server/database/migrations/002_create_game_accounts.sql
 ```
 
-A conexão deve ser configurada por variável de ambiente/secret, nunca gravada no repositório. A camada de persistência recebe o identificador da conta do servidor autenticado; o cliente não escolhe a conta proprietária do personagem.
+Conexões e credenciais devem ser configuradas por variáveis de ambiente/segredos, nunca gravadas no repositório.
 
 ## Testes
 
@@ -35,18 +32,18 @@ A conexão deve ser configurada por variável de ambiente/secret, nunca gravada 
 dotnet test server/tests/MuOnline.GameCore.Tests/MuOnline.GameCore.Tests.csproj
 ```
 
-Os testes de integração PostgreSQL exigem a variável `MU_TEST_DATABASE` e o schema aplicado. O GitHub Actions prepara um PostgreSQL descartável automaticamente.
+Os testes de integração exigem `MU_TEST_DATABASE` e as duas migrações aplicadas. O GitHub Actions prepara um PostgreSQL descartável automaticamente.
 
 ## Estado atual
 
 - Servidor HTTP mínimo e health check.
 - Regras de domínio isoladas da rede.
 - Validação inicial de movimento no servidor.
-- Registro de sessões em memória, com controle de duplicidade e heartbeat.
-- Modelo de personagens para Cavaleiro Negro, Mago Negro e Fada Elfa.
-- Repositório PostgreSQL para criar, consultar e listar personagens.
-- Restrições no banco para nomes, classes, níveis e experiência.
+- Registro temporário de sessões em memória.
+- Personagens persistidos em PostgreSQL, com classes iniciais Dark Knight, Dark Wizard e Fairy Elf.
+- Cadastro de contas com nomes de usuário e hash de senha usando o PasswordHasher do ASP.NET Core.
+- Verificação de senha e prevenção de nomes de usuário duplicados sem diferenciar maiúsculas/minúsculas.
 
-## Limitações
+## Limitações de segurança e produto
 
-O armazenamento de personagens está implementado no núcleo, mas ainda não há serviço de autenticação/contas, API de seleção de personagem, atualização de progresso, protocolo multiplayer, sincronização de sessões entre processos, combate ou cliente 3D. A conta proprietária precisa vir de autenticação confiável antes de expor essas operações por rede.
+O serviço de contas ainda não está exposto por endpoints públicos. Antes de liberar login pela rede, será necessário adicionar limitação de tentativas, respostas que não revelem se a conta existe, tokens de sessão seguros, expiração/revogação de sessão e integração com o registro de sessões. Também faltam seleção de personagem por API, protocolo multiplayer, combate e cliente 3D.
