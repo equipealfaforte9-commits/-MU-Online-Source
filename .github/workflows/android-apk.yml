@@ -61,7 +61,7 @@ jobs:
         run: |
           mkdir -p client/godot/build
           godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path client/godot --quit
-          godot/Godot_v4.3-stable_linux.x86_64 --headless --path client/godot --export-debug "Android" client/godot/build/MUOnline-Test.apk
+          godot/Godot_v4.3-stable_linux.x86_64 --headless --path client/godot --export-debug "Android" build/MUOnline-Test.apk
 
       - name: Upload Android test APK
         uses: actions/upload-artifact@v4
