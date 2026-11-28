@@ -16,6 +16,22 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mu_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mu_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      MU_TEST_DATABASE: Host=localhost;Port=5432;Database=mu_test;Username=postgres;Password=postgres
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,8 +41,11 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      - name: Apply database schema
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -d mu_test -f server/database/migrations/001_create_game_characters.sql
+
       - name: Build server
         run: dotnet build server/src/MuOnline.Server/MuOnline.Server.csproj --configuration Release
 
-      - name: Test game core
+      - name: Test game core and PostgreSQL persistence
         run: dotnet test server/tests/MuOnline.GameCore.Tests/MuOnline.GameCore.Tests.csproj --configuration Release
