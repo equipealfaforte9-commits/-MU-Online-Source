@@ -230,9 +230,20 @@ func _handle_server_message(raw: String) -> void:
 		status_label.text = "Conectado como %s" % str(player.get("name", "Aventureiro"))
 		_upsert_avatar(player)
 		_log("Entrada confirmada no mundo de testes.")
+	elif message_type == "world_state":
+		var world_players: Array = data.get("players", [])
+		for world_player in world_players:
+			if world_player is Dictionary:
+				_upsert_avatar(world_player)
 	elif message_type == "player_moved":
 		var player: Dictionary = data.get("player", {})
 		_upsert_avatar(player)
+	elif message_type == "player_left":
+		var player: Dictionary = data.get("player", {})
+		var departed_id := str(player.get("id", ""))
+		if avatars.has(departed_id):
+			avatars[departed_id].queue_free()
+			avatars.erase(departed_id)
 	elif message_type == "chat":
 		var player: Dictionary = data.get("player", {})
 		_log("%s: %s" % [str(player.get("name", "Jogador")), str(data.get("message", ""))])
