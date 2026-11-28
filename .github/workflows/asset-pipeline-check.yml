@@ -1,0 +1,31 @@
+name: Asset pipeline checks
+
+on:
+  push:
+    branches:
+      - test/first-playable-build
+    paths:
+      - "tools/asset_pipeline/**"
+      - ".github/workflows/asset-pipeline-check.yml"
+  pull_request:
+    paths:
+      - "tools/asset_pipeline/**"
+      - ".github/workflows/asset-pipeline-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run asset audit tests
+        run: python -m unittest discover -s tools/asset_pipeline/tests -v
+      - name: Check CLI help
+        run: python tools/asset_pipeline/audit_assets.py --help

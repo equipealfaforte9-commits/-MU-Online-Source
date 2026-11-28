@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MU Online — Teste de Rede</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#080d16;color:#eaf2ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0,#15304a 0,transparent 35%),#080d16}
+main{width:min(900px,100%);margin:auto;padding:24px 16px}.panel{background:#111b2a;border:1px solid #263b53;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}
+h1{font-size:clamp(24px,5vw,36px);margin:0 0 6px}p{color:#9fb2ca;margin:4px 0 12px}.status{display:inline-flex;gap:8px;align-items:center;padding:7px 11px;border-radius:20px;background:#263449;font-size:13px}.dot{width:8px;height:8px;border-radius:50%;background:#f4b84b}.connected .dot{background:#41d69b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:auto}
+button,input{font:inherit;border-radius:10px;border:1px solid #34506c;padding:12px;background:#1b2b40;color:#fff}button{cursor:pointer;font-weight:650}button:active{transform:scale(.98)}.primary{background:#087fbd;border-color:#139ad8}.controls button{min-height:54px;font-size:18px}.blank{visibility:hidden}
+input{width:100%;min-width:0}.send{display:flex;gap:8px}.send button{white-space:nowrap}
+#log{height:190px;overflow:auto;background:#09111d;border-radius:10px;padding:12px;font-size:13px;line-height:1.55;white-space:pre-wrap;color:#d1e3f8}
+#players{font-size:13px;line-height:1.8;color:#c1d5eb}.muted{font-size:12px;color:#8399b3}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.panel{padding:14px}}
+</style>
+</head>
+<body><main>
+<h1>MU Online <span style="color:#32b7ef">/ Teste de Rede</span></h1>
+<p>Protótipo inicial — conexão multiplayer, movimentação validada e chat global.</p>
+<div id="status" class="status"><span class="dot"></span><span>Desconectado</span></div>
+<section class="panel"><h2>Campo inicial</h2><p id="coords">Posição: aguardando conexão</p>
+<div class="controls">
+<button class="blank" tabindex="-1"> </button><button onclick="move(0,1)">▲</button><button class="blank" tabindex="-1"> </button>
+<button onclick="move(-1,0)">◀</button><button onclick="move(0,0)" title="Parado">●</button><button onclick="move(1,0)">▶</button>
+<button class="blank" tabindex="-1"> </button><button onclick="move(0,-1)">▼</button><button class="blank" tabindex="-1"> </button>
+</div><p class="muted" style="text-align:center">Cada toque move uma unidade. O servidor valida os limites.</p></section>
+<div class="grid">
+<section class="panel"><h2>Chat global</h2><div class="send"><input id="chat" maxlength="180" placeholder="Digite uma mensagem..." onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Enviar</button></div><p class="muted">Máximo de 180 caracteres.</p></section>
+<section class="panel"><h2>Jogadores conectados</h2><div id="players">Nenhum jogador listado.</div></section>
+</div>
+<section class="panel"><h2>Registro</h2><div id="log">Aguardando conexão com o servidor...</div></section>
+</main>
+<script>
+let ws=null,self=null,x=0,y=0;const $=id=>document.getElementById(id);
+function log(s){$('log').textContent+=('\n'+s);$('log').scrollTop=$('log').scrollHeight}
+function connect(){
+ const scheme=location.protocol==='https:'?'wss':'ws';ws=new WebSocket(scheme+'://'+location.host+'/ws');
+ ws.onopen=()=>{$('status').classList.add('connected');$('status').lastElementChild.textContent='Conectado';log('Conexão estabelecida.')};
+ ws.onclose=()=>{$('status').classList.remove('connected');$('status').lastElementChild.textContent='Desconectado';log('Conexão encerrada.')};
+ ws.onerror=()=>log('Falha na conexão. Verifique se o servidor está ativo.');
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='joined'){self=m.player.id;x=m.player.x;y=m.player.y;log('Você entrou como '+m.player.name)}
+ else if(m.type==='chat')log((m.player?.name||'Sistema')+': '+m.message);
+ else if(m.type==='system')log('[Mundo] '+m.message);
+ else if(m.type==='error')log('[Erro] '+m.message);
+ else if(m.type==='player_moved')log('[Movimento] '+m.player.name+' → ('+m.player.x+', '+m.player.y+')');
+ $('coords').textContent='Posição: ('+x+', '+y+')';loadPlayers();};
+}
+async function loadPlayers(){try{const r=await fetch('/api/world');const d=await r.json();$('players').innerHTML=d.players.map(p=>'<div>'+escapeHtml(p.name)+' — ('+p.x+', '+p.y+')</div>').join('')||'Nenhum jogador listado.'}catch{}}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function move(dx,dy){if(!ws||ws.readyState!==1)return log('Conecte-se primeiro.');x+=dx;y+=dy;ws.send(JSON.stringify({type:'move',x,y}))}
+function sendChat(){const v=$('chat').value.trim();if(!v||!ws||ws.readyState!==1)return;$('chat').value='';ws.send(JSON.stringify({type:'chat',text:v}))}
+connect();setInterval(loadPlayers,2500);
+</script></body></html>

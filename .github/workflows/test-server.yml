@@ -1,0 +1,56 @@
+name: MU Online Test Server
+
+on:
+  push:
+    branches:
+      - main
+      - test/first-playable-build
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore server/MuOnline.Server.csproj
+      - name: Build
+        run: dotnet build server/MuOnline.Server.csproj --configuration Release --no-restore
+      - name: Publish test server
+        run: dotnet publish server/MuOnline.Server.csproj --configuration Release --no-build --output ./publish
+      - name: Install multiplayer test dependency
+        run: python -m pip install websockets==12.0
+      - name: Start test server
+        run: |
+          nohup dotnet ./publish/MuOnline.Server.dll > /tmp/mu-server.log 2>&1 &
+          echo $! > /tmp/mu-server.pid
+      - name: Wait for test server
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8080/health; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/mu-server.log
+          exit 1
+      - name: Verify two-player world, movement, chat and disconnect
+        run: python tools/tests/test_multiplayer.py
+      - name: Upload test server
+        uses: actions/upload-artifact@v4
+        with:
+          name: mu-online-test-server
+          path: publish/
+          if-no-files-found: error
+          retention-days: 14
