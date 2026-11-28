@@ -55,6 +55,8 @@ app.Map("/ws", async context =>
     sendLocks[playerId] = new SemaphoreSlim(1, 1);
 
     await SendAsync(socket, new ServerMessage("joined", player, "Conectado ao campo de testes."), jsonOptions, sendLocks[playerId]);
+    await SendAsync(socket, new ServerMessage("world_state", Players: players.Values.ToArray()), jsonOptions, sendLocks[playerId]);
+    await BroadcastAsync(new ServerMessage("player_moved", player), sockets, sendLocks, jsonOptions, playerId);
     await BroadcastAsync(new ServerMessage("system", null, $"{player.Name} entrou no mundo."), sockets, sendLocks, jsonOptions, playerId);
 
     var buffer = new byte[4096];
@@ -138,6 +140,7 @@ app.Map("/ws", async context =>
             try { await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Disconnected", CancellationToken.None); }
             catch (WebSocketException) { }
         }
+        await BroadcastAsync(new ServerMessage("player_left", player), sockets, sendLocks, jsonOptions);
         await BroadcastAsync(new ServerMessage("system", null, $"{player.Name} saiu do mundo."), sockets, sendLocks, jsonOptions);
     }
 });
@@ -169,4 +172,4 @@ static async Task BroadcastAsync(ServerMessage message, ConcurrentDictionary<str
 
 record PlayerState(string Id, string Name, float X, float Y, int Hp, int MaxHp);
 record ClientMessage(string Type, float? X = null, float? Y = null, string? Text = null);
-record ServerMessage(string Type, PlayerState? Player = null, string? Message = null);
+record ServerMessage(string Type, PlayerState? Player = null, string? Message = null, PlayerState[]? Players = null);
