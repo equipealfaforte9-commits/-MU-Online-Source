@@ -1,0 +1,33 @@
+name: Godot Client Validation
+
+on:
+  push:
+    branches:
+      - test/first-playable-build
+    paths:
+      - "client/godot/**"
+      - ".github/workflows/client-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "client/godot/**"
+      - ".github/workflows/client-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download Godot 4.3
+        run: |
+          curl -L --fail --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip godot.zip -d godot
+          chmod +x godot/Godot_v4.3-stable_linux.x86_64
+      - name: Import and parse project
+        run: godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path client/godot --quit
