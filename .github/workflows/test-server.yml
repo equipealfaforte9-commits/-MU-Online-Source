@@ -1,0 +1,38 @@
+name: MU Online Test Server
+
+on:
+  push:
+    branches:
+      - main
+      - test/first-playable-build
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore server/MuOnline.Server.csproj
+      - name: Build
+        run: dotnet build server/MuOnline.Server.csproj --configuration Release --no-restore
+      - name: Publish test server
+        run: dotnet publish server/MuOnline.Server.csproj --configuration Release --no-build --output ./publish
+      - name: Upload test server
+        uses: actions/upload-artifact@v4
+        with:
+          name: mu-online-test-server
+          path: publish/
+          if-no-files-found: error
+          retention-days: 14
