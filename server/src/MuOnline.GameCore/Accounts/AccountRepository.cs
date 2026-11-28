@@ -3,7 +3,9 @@ using Npgsql;
 namespace MuOnline.GameCore.Accounts;
 
 public sealed class AccountAlreadyExistsException()
-    : Exception("An account with this username already exists.");
+    : Exception("An account with this username already exists.")
+{
+}
 
 /// <summary>Database access for account credentials. Passwords are stored only as hashes.</summary>
 public sealed class AccountRepository(NpgsqlDataSource dataSource)
