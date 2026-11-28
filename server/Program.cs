@@ -131,8 +131,7 @@ app.Map("/ws", async context =>
     {
         sockets.TryRemove(playerId, out _);
         players.TryRemove(playerId, out _);
-        sendLocks.TryRemove(playerId, out var removedLock);
-        removedLock?.Dispose();
+        sendLocks.TryRemove(playerId, out _);
         if (socket.State == WebSocketState.Open || socket.State == WebSocketState.CloseReceived)
         {
             try { await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Disconnected", CancellationToken.None); }
